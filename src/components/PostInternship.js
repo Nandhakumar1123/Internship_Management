@@ -1,12 +1,35 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-/*
-- HR can post internships saved to ims_internships
-- validation: required fields
-*/
+const panel = {
+  background: "#fff",
+  padding: 24,
+  borderRadius: 12,
+  boxShadow: "0 8px 25px rgba(0,0,0,0.08)",
+  maxWidth: 640,
+  margin: "24px auto",
+  fontFamily: "Inter, Arial, sans-serif",
+};
 
-const panel = { background: "#fff", padding: 18, borderRadius: 10, boxShadow: "0 6px 20px rgba(2,6,23,0.06)", maxWidth: 640, margin: "12px auto" };
+const inputStyle = {
+  width: "100%",
+  padding: "12px 14px",
+  borderRadius: 8,
+  border: "1px solid #e6eef7",
+  boxSizing: "border-box",
+};
+
+const postBtn = {
+  background: "#059669",
+  color: "#fff",
+  padding: "10px 16px",
+  border: "none",
+  borderRadius: 8,
+  cursor: "pointer",
+  fontWeight: 600,
+};
+
+const errStyle = { color: "#ef4444", marginTop: 6, fontWeight: 500 };
 
 export default function PostInternship({ user }) {
   const [title, setTitle] = useState("");
@@ -21,7 +44,7 @@ export default function PostInternship({ user }) {
     ev.preventDefault();
     setErr("");
     if (!title.trim() || !company.trim() || !duration.trim() || !stipend) {
-      setErr("All fields required");
+      setErr("All fields are required");
       return;
     }
     const raw = localStorage.getItem("ims_internships");
@@ -29,26 +52,23 @@ export default function PostInternship({ user }) {
     const rec = { id: Date.now(), title, company, duration, stipend: Number(stipend), criteria };
     list.push(rec);
     localStorage.setItem("ims_internships", JSON.stringify(list));
-    alert("Posted successfully");
+    alert("Internship posted successfully ✅");
     navigate("/internships");
   };
 
   return (
     <div style={panel}>
-      <h3>Post Internship</h3>
-      <form onSubmit={handlePost} style={{ display: "grid", gap: 10 }}>
-        <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Title" style={input} />
-        <input value={company} onChange={e => setCompany(e.target.value)} placeholder="Company" style={input} />
-        <input value={duration} onChange={e => setDuration(e.target.value)} placeholder="Duration (e.g. 3 months)" style={input} />
-        <input value={stipend} onChange={e => setStipend(e.target.value)} placeholder="Stipend (number)" style={input} />
-        <input value={criteria} onChange={e => setCriteria(e.target.value)} placeholder="Criteria" style={input} />
-        {err && <div style={{ color: "#ef4444" }}>{err}</div>}
-        <div style={{ display: "flex", gap: 8 }}>
-          <button style={{ background: "#059669", color: "#fff", padding: "8px 12px", borderRadius: 8 }}>Post</button>
-        </div>
+      <h2>Post Internship</h2>
+      <p style={{ color: "#475569", marginBottom: 12 }}>Fill in internship details for students to apply</p>
+      <form onSubmit={handlePost} style={{ display: "grid", gap: 12 }}>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" style={inputStyle} />
+        <input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Company" style={inputStyle} />
+        <input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="Duration (e.g. 3 months)" style={inputStyle} />
+        <input value={stipend} onChange={(e) => setStipend(e.target.value)} placeholder="Stipend (number)" style={inputStyle} />
+        <input value={criteria} onChange={(e) => setCriteria(e.target.value)} placeholder="Criteria" style={inputStyle} />
+        {err && <div style={errStyle}>{err}</div>}
+        <button type="submit" style={postBtn}>Post Internship</button>
       </form>
     </div>
   );
 }
-
-const input = { padding: 10, borderRadius: 8, border: "1px solid #e6eef7" };

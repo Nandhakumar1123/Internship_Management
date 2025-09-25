@@ -1,12 +1,46 @@
 import React, { useState } from "react";
 
-/*
-- Student uploads resume/documents
-- Stored in localStorage under ims_documents as {id, studentEmail, name, filename, uploadedAt}
-- Basic file type & size check (max 2MB)
-*/
+const panel = {
+  background: "#fff",
+  padding: 24,
+  borderRadius: 12,
+  boxShadow: "0 8px 25px rgba(0,0,0,0.08)",
+  maxWidth: 600,
+  margin: "24px auto",
+  fontFamily: "Inter, Arial, sans-serif",
+};
 
-const panel = { background: "#fff", padding: 18, borderRadius: 10, boxShadow: "0 6px 20px rgba(2,6,23,0.06)", maxWidth: 640, margin: "12px auto" };
+const fileInputWrapper = {
+  display: "flex",
+  alignItems: "center",
+  gap: 12,
+  marginTop: 12,
+};
+
+const fileLabel = {
+  padding: "8px 12px",
+  background: "#0ea5e9",
+  color: "#fff",
+  borderRadius: 8,
+  cursor: "pointer",
+};
+
+const uploadBtn = {
+  marginTop: 16,
+  padding: "10px 16px",
+  background: "#059669",
+  color: "#fff",
+  border: "none",
+  borderRadius: 8,
+  cursor: "pointer",
+  fontWeight: 600,
+};
+
+const noteStyle = (success) => ({
+  marginTop: 12,
+  color: success ? "#059669" : "#ef4444",
+  fontWeight: 500,
+});
 
 export default function UploadDocuments({ user }) {
   const [file, setFile] = useState(null);
@@ -17,7 +51,11 @@ export default function UploadDocuments({ user }) {
       setNote("Select a file first");
       return;
     }
-    const allowed = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+    const allowed = [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
     if (!allowed.includes(file.type)) {
       setNote("Invalid file type — use PDF/DOC/DOCX");
       return;
@@ -28,7 +66,13 @@ export default function UploadDocuments({ user }) {
     }
     const docsRaw = localStorage.getItem("ims_documents");
     const docs = docsRaw ? JSON.parse(docsRaw) : [];
-    const rec = { id: Date.now(), studentEmail: user.email, name: user.name, filename: file.name, uploadedAt: new Date().toISOString() };
+    const rec = {
+      id: Date.now(),
+      studentEmail: user.email,
+      name: user.name,
+      filename: file.name,
+      uploadedAt: new Date().toISOString(),
+    };
     docs.push(rec);
     localStorage.setItem("ims_documents", JSON.stringify(docs));
     setNote("Uploaded successfully ✅");
@@ -37,14 +81,23 @@ export default function UploadDocuments({ user }) {
 
   return (
     <div style={panel}>
-      <h3>Upload Documents</h3>
-      <div style={{ marginTop: 8 }}>
-        <input type="file" onChange={e => setFile(e.target.files?.[0] ?? null)} />
+      <h2>Upload Documents</h2>
+      <p style={{ color: "#475569" }}>Upload your resume or supporting documents (PDF/DOC/DOCX, max 2MB)</p>
+
+      <div style={fileInputWrapper}>
+        <label style={fileLabel}>
+          {file ? file.name : "Choose file"}
+          <input
+            type="file"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            style={{ display: "none" }}
+          />
+        </label>
       </div>
-      <div style={{ marginTop: 10 }}>
-        <button onClick={handleUpload} style={{ background: "#0ea5e9", color: "#fff", padding: "8px 12px", borderRadius: 8 }}>Upload</button>
-      </div>
-      {note && <div style={{ marginTop: 10, color: note.includes("success") ? "#059669" : "#ef4444" }}>{note}</div>}
+
+      <button onClick={handleUpload} style={uploadBtn}>Upload</button>
+
+      {note && <div style={noteStyle(note.includes("success"))}>{note}</div>}
     </div>
   );
 }

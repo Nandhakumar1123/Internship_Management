@@ -1,13 +1,39 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
-/*
-- Dummy card payment form with validation
-- On success: create application record in ims_applications {id, internshipId, studentEmail, paidAt, status}
-- Then redirect to /confirmation
-*/
+const container = {
+  maxWidth: 640,
+  margin: "24px auto",
+  background: "#fff",
+  padding: 24,
+  borderRadius: 12,
+  boxShadow: "0 8px 25px rgba(0,0,0,0.08)",
+  fontFamily: "Inter, Arial, sans-serif",
+  transition: "transform 0.2s ease, box-shadow 0.2s ease",
+};
 
-const container = { maxWidth: 640, margin: "12px auto", background: "#fff", padding: 18, borderRadius: 10, boxShadow: "0 6px 20px rgba(2,6,23,0.06)" };
+const input = { padding: 12, borderRadius: 8, border: "1px solid #e6eef7", width: "100%", boxSizing: "border-box" };
+const err = { color: "#ef4444", fontSize: 13, marginTop: 6 };
+const payBtn = {
+  background: "linear-gradient(90deg, #10b981, #059669)",
+  color: "#fff",
+  border: "none",
+  padding: "12px 16px",
+  borderRadius: 8,
+  cursor: "pointer",
+  fontWeight: 600,
+  transition: "all 0.2s ease",
+};
+const cancelBtn = {
+  background: "#f1f5f9",
+  border: "none",
+  padding: "12px 16px",
+  borderRadius: 8,
+  cursor: "pointer",
+  fontWeight: 500,
+  color: "#475569",
+  transition: "all 0.2s ease",
+};
 
 export default function Payment({ user }) {
   const { id } = useParams();
@@ -29,7 +55,7 @@ export default function Payment({ user }) {
   const validate = () => {
     const e = {};
     if (!cardName.trim()) e.cardName = "Name on card required";
-    if (!/^\d{12,19}$/.test(cardNo.replace(/\s+/g, ""))) e.cardNo = "Card number should be 12-19 digits (fake)";
+    if (!/^\d{12,19}$/.test(cardNo.replace(/\s+/g, ""))) e.cardNo = "Card number should be 12-19 digits";
     if (!/^\d{2}\/\d{2}$/.test(exp)) e.exp = "Expiry should be MM/YY";
     if (!/^\d{3,4}$/.test(cvv)) e.cvv = "CVV invalid";
     setErrors(e);
@@ -39,7 +65,7 @@ export default function Payment({ user }) {
   const handlePay = (ev) => {
     ev.preventDefault();
     if (!validate()) return;
-    // record application
+
     const rawApps = localStorage.getItem("ims_applications");
     const apps = rawApps ? JSON.parse(rawApps) : [];
     const already = apps.some(a => a.internshipId === Number(id) && a.studentEmail === user.email);
@@ -48,6 +74,7 @@ export default function Payment({ user }) {
       navigate("/dashboard");
       return;
     }
+
     const app = {
       id: Date.now(),
       internshipId: Number(id),
@@ -59,7 +86,7 @@ export default function Payment({ user }) {
     };
     apps.push(app);
     localStorage.setItem("ims_applications", JSON.stringify(apps));
-    // redirect to confirmation
+
     navigate("/confirmation", { state: { application: app, internship } });
   };
 
@@ -67,10 +94,10 @@ export default function Payment({ user }) {
 
   return (
     <div style={container}>
-      <h2>Payment for: {internship.title} @ {internship.company}</h2>
-      <p style={{ color: "#64748b" }}>Amount: ₹{internship.stipend}</p>
+      <h2 style={{ margin: 0, fontWeight: 700 }}>{internship.title} @ {internship.company}</h2>
+      <p style={{ color: "#64748b", marginTop: 6 }}>Amount: ₹{internship.stipend}</p>
 
-      <form onSubmit={handlePay} style={{ display: "grid", gap: 10 }}>
+      <form onSubmit={handlePay} style={{ display: "grid", gap: 14, marginTop: 12 }}>
         <div>
           <label style={{ fontSize: 13 }}>Name on card</label>
           <input value={cardName} onChange={e => setCardName(e.target.value)} style={input} />
@@ -83,7 +110,7 @@ export default function Payment({ user }) {
           {errors.cardNo && <div style={err}>{errors.cardNo}</div>}
         </div>
 
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 12 }}>
           <div style={{ flex: 1 }}>
             <label style={{ fontSize: 13 }}>Expiry (MM/YY)</label>
             <input value={exp} onChange={e => setExp(e.target.value)} style={input} placeholder="09/26" />
@@ -96,16 +123,26 @@ export default function Payment({ user }) {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-          <button style={payBtn}>Pay ₹{internship.stipend}</button>
-          <button type="button" onClick={() => navigate(-1)} style={cancelBtn}>Cancel</button>
+        <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
+          <button
+            type="submit"
+            style={payBtn}
+            onMouseOver={e => e.currentTarget.style.transform = "translateY(-2px)"}
+            onMouseOut={e => e.currentTarget.style.transform = "translateY(0)"}
+          >
+            Pay ₹{internship.stipend}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            style={cancelBtn}
+            onMouseOver={e => e.currentTarget.style.background = "#e2e8f0"}
+            onMouseOut={e => e.currentTarget.style.background = "#f1f5f9"}
+          >
+            Cancel
+          </button>
         </div>
       </form>
     </div>
   );
 }
-
-const input = { padding: 10, borderRadius: 8, border: "1px solid #e6eef7", width: "100%" };
-const err = { color: "#ef4444", fontSize: 13, marginTop: 6 };
-const payBtn = { background: "#059669", color: "#fff", border: "none", padding: "10px 14px", borderRadius: 8, cursor: "pointer" };
-const cancelBtn = { background: "#e2e8f0", border: "none", padding: "10px 12px", borderRadius: 8, cursor: "pointer" };
